@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+
+{% block title %}仪表板 - SSH公钥管理平台{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="stat-card stat-users">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h3>{{ total_users }}</h3>
+                    <p class="mb-0">总用户数</p>
+                </div>
+                <i class="fas fa-users fa-3x"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card stat-keys">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h3>{{ total_keys }}</h3>
+                    <p class="mb-0">总公钥数</p>
+                </div>
+                <i class="fas fa-key fa-3x"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card stat-hosts">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h3>{{ total_hosts }}</h3>
+                    <p class="mb-0">总主机数</p>
+                </div>
+                <i class="fas fa-server fa-3x"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card stat-tasks">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h3>{{ active_tasks }}</h3>
+                    <p class="mb-0">活跃任务</p>
+                </div>
+                <i class="fas fa-tasks fa-3x"></i>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- 最近添加的公钥 -->
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">
+                    <i class="fas fa-key"></i> 最近添加的公钥
+                </h5>
+                <a href="{{ url_for('ssh_keys') }}" class="btn btn-sm btn-outline-primary">查看全部</a>
+            </div>
+            <div class="card-body">
+                {% if recent_keys %}
+                    {% for key in recent_keys %}
+                        <div class="card mb-2 ssh-key-card">
+                            <div class="card-body py-2">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <h6 class="mb-1">{{ key.name }}</h6>
+                                        <small class="text-muted fingerprint">{{ key.fingerprint }}</small>
+                                    </div>
+                                    <span class="badge bg-{{ 'success' if key.is_active else 'secondary' }}">
+                                        {{ '活跃' if key.is_active else '禁用' }}
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <p class="text-muted text-center">暂无公钥</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <!-- 最近添加的主机 -->
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">
+                    <i class="fas fa-server"></i> 最近添加的主机
+                </h5>
+                <a href="{{ url_for('hosts') }}" class="btn btn-sm btn-outline-primary">查看全部</a>
+            </div>
+            <div class="card-body">
+                {% if recent_hosts %}
+                    {% for host in recent_hosts %}
+                        <div class="card mb-2 host-card">
+                            <div class="card-body py-2">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <h6 class="mb-1">{{ host.name }}</h6>
+                                        <small class="text-muted">{{ host.hostname }}:{{ host.port }}</small>
+                                    </div>
+                                    <span class="badge bg-{{ 'success' if host.is_active else 'secondary' }}">
+                                        {{ '活跃' if host.is_active else '禁用' }}
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <p class="text-muted text-center">暂无主机</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <!-- 快速操作 -->
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-bolt"></i> 快速操作
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3">
+                        <a href="{{ url_for('add_ssh_key') }}" class="btn btn-outline-primary w-100 mb-2">
+                            <i class="fas fa-plus"></i> 添加公钥
+                        </a>
+                    </div>
+                    {% if current_user.is_admin %}
+                        <div class="col-md-3">
+                            <a href="{{ url_for('add_host') }}" class="btn btn-outline-success w-100 mb-2">
+                                <i class="fas fa-plus"></i> 添加主机
+                            </a>
+                        </div>
+                        <div class="col-md-3">
+                            <a href="{{ url_for('add_user') }}" class="btn btn-outline-info w-100 mb-2">
+                                <i class="fas fa-plus"></i> 添加用户
+                            </a>
+                        </div>
+                        <div class="col-md-3">
+                            <a href="{{ url_for('add_task') }}" class="btn btn-outline-warning w-100 mb-2">
+                                <i class="fas fa-plus"></i> 添加任务
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

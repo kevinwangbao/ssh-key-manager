@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block title %}注册 - SSH公钥管理平台{% endblock %}
+
+{% block content %}
+<div class="login-container">
+    <h2 class="text-center mb-4">
+        <i class="fas fa-user-plus"></i> 用户注册
+    </h2>
+    
+    <form method="POST" action="">
+        <div class="mb-3">
+            <label for="username" class="form-label">用户名</label>
+            <input type="text" class="form-control" id="username" name="username" required>
+            <div class="form-text">用户名必须唯一，且不能包含特殊字符</div>
+        </div>
+        
+        <div class="mb-3">
+            <label for="email" class="form-label">邮箱地址</label>
+            <input type="email" class="form-control" id="email" name="email" required>
+        </div>
+        
+        <div class="mb-3">
+            <label for="password" class="form-label">密码</label>
+            <input type="password" class="form-control" id="password" name="password" required>
+        </div>
+        
+        <div class="mb-3">
+            <label for="confirm_password" class="form-label">确认密码</label>
+            <input type="password" class="form-control" id="confirm_password" name="confirm_password" required>
+        </div>
+        
+        <button type="submit" class="btn btn-success w-100">
+            <i class="fas fa-user-check"></i> 注册
+        </button>
+    </form>
+    
+    <div class="text-center mt-3">
+        <a href="{{ url_for('login') }}">已有账号？立即登录</a>
+    </div>
+    
+    <div class="mt-4">
+        <h6>注册说明：</h6>
+        <p class="small text-muted">注册的用户默认为普通成员，只有管理员可以修改用户权限</p>
+    </div>
+</div>
+{% endblock %}

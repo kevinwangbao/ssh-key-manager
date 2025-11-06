@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+
+{% block title %}添加用户 - SSH公钥管理平台{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h4 class="mb-0">
+                    <i class="fas fa-user-plus"></i> 添加用户
+                </h4>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="">
+                    <div class="mb-3">
+                        <label for="username" class="form-label">用户名</label>
+                        <input type="text" class="form-control" id="username" name="username" required 
+                               placeholder="请输入用户名">
+                        <div class="form-text">用户名必须唯一，且不能包含特殊字符</div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="email" class="form-label">邮箱地址</label>
+                        <input type="email" class="form-control" id="email" name="email" required 
+                               placeholder="user@example.com">
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="password" class="form-label">密码</label>
+                        <input type="password" class="form-control" id="password" name="password" required 
+                               placeholder="请输入密码">
+                        <div class="form-text">密码长度至少6个字符</div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="is_admin" name="is_admin">
+                            <label class="form-check-label" for="is_admin">
+                                设为管理员
+                            </label>
+                        </div>
+                        <div class="form-text">管理员具有系统管理权限，可以管理所有用户和主机</div>
+                    </div>
+                    
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="{{ url_for('users') }}" class="btn btn-secondary me-md-2">
+                            <i class="fas fa-arrow-left"></i> 返回
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> 添加用户
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <div class="card mt-4">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-info-circle"></i> 用户注册说明
+                </h5>
+            </div>
+            <div class="card-body">
+                <h6>用户注册流程：</h6>
+                <ol>
+                    <li>用户可以通过注册页面自行注册</li>
+                    <li>注册的用户默认为普通成员</li>
+                    <li>只有管理员可以修改用户权限</li>
+                    <li>管理员可以禁用或删除用户</li>
+                </ol>
+                
+                <h6>权限区别：</h6>
+                <div class="alert alert-warning">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <strong>注意：</strong> 普通成员只能管理自己的SSH公钥，无法查看其他用户的公钥或进行系统管理操作。
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,173 @@
+{% extends "base.html" %}
+
+{% block title %}编辑定时任务 - SSH公钥管理平台{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h4 class="mb-0">
+                    <i class="fas fa-edit"></i> 编辑定时任务
+                </h4>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="">
+                    <div class="mb-3">
+                        <label for="name" class="form-label">任务名称</label>
+                        <input type="text" class="form-control" id="name" name="name" required 
+                               value="{{ task.name }}" placeholder="例如：每日同步公钥">
+                        <div class="form-text">为任务起一个容易识别的名称</div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="task_type" class="form-label">任务类型</label>
+                        <select class="form-select" id="task_type" name="task_type" required>
+                            <option value="sync_keys" {% if task.task_type == 'sync_keys' %}selected{% endif %}>同步公钥到主机</option>
+                            <option value="cleanup_keys" {% if task.task_type == 'cleanup_keys' %}selected{% endif %}>清理主机公钥</option>
+                        </select>
+                        <div class="form-text">
+                            <strong>同步公钥：</strong>将系统中所有活跃的公钥同步到主机<br>
+                            <strong>清理公钥：</strong>清理主机上不在记录的公钥
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="schedule" class="form-label">执行计划</label>
+                        <input type="text" class="form-control" id="schedule" name="schedule" required 
+                               value="{{ task.schedule }}" placeholder="例如：0 2 * * *">
+                        <div class="form-text">
+                            使用cron表达式格式：<code>分钟 小时 日 月 星期</code><br>
+                            示例：<code>0 2 * * *</code> - 每天凌晨2点执行
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">目标主机</label>
+                        <div class="form-text mb-2">选择要执行任务的主机（可多选）</div>
+                        
+                        {% if hosts %}
+                            <div class="row">
+                                {% set selected_hosts_str = task.hosts|replace('"', '')|replace('[', '')|replace(']', '') if task.hosts else '' %}
+                                {% for host in hosts %}
+                                    <div class="col-md-6 mb-2">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" 
+                                                   id="host_{{ host.id }}" name="hosts" value="{{ host.id }}"
+                                                   {% if selected_hosts_str and host.id|string in selected_hosts_str %}checked{% endif %}>
+                                            <label class="form-check-label" for="host_{{ host.id }}">
+                                                {{ host.name }} ({{ host.hostname }}:{{ host.port }})
+                                            </label>
+                                        </div>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            <div class="alert alert-warning">
+                                <i class="fas fa-exclamation-triangle"></i>
+                                暂无可用主机，请先<a href="{{ url_for('hosts') }}">添加主机</a>
+                            </div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">状态</label>
+                        <div>
+                            <span class="badge bg-{{ 'success' if task.is_active else 'secondary' }}">
+                                {{ '活跃' if task.is_active else '禁用' }}
+                            </span>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">创建时间</label>
+                        <div>{{ task.created_at.strftime('%Y-%m-%d %H:%M') }}</div>
+                    </div>
+                    
+                    {% if task.last_run %}
+                    <div class="mb-3">
+                        <label class="form-label">最后执行</label>
+                        <div>
+                            {{ task.last_run.strftime('%Y-%m-%d %H:%M') }}
+                            <span class="badge bg-{{ 'success' if task.last_status == 'success' else 'danger' if task.last_status == 'failed' else 'secondary' }}">
+                                {{ '成功' if task.last_status == 'success' else '失败' if task.last_status == 'failed' else '待执行' }}
+                            </span>
+                        </div>
+                    </div>
+                    {% endif %}
+                    
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="{{ url_for('tasks') }}" class="btn btn-secondary me-md-2">
+                            <i class="fas fa-arrow-left"></i> 返回
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> 保存修改
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <div class="card mt-4">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-info-circle"></i> Cron表达式说明
+                </h5>
+            </div>
+            <div class="card-body">
+                <table class="table table-bordered">
+                    <thead>
+                        <tr>
+                            <th>字段</th>
+                            <th>允许值</th>
+                            <th>特殊字符</th>
+                            <th>说明</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>分钟</td>
+                            <td>0-59</td>
+                            <td>, - * /</td>
+                            <td>每小时的第几分钟</td>
+                        </tr>
+                        <tr>
+                            <td>小时</td>
+                            <td>0-23</td>
+                            <td>, - * /</td>
+                            <td>每天的第几小时</td>
+                        </tr>
+                        <tr>
+                            <td>日</td>
+                            <td>1-31</td>
+                            <td>, - * ? / L W</td>
+                            <td>每月的第几天</td>
+                        </tr>
+                        <tr>
+                            <td>月</td>
+                            <td>1-12 或 JAN-DEC</td>
+                            <td>, - * /</td>
+                            <td>每年的第几月</td>
+                        </tr>
+                        <tr>
+                            <td>星期</td>
+                            <td>0-6 或 SUN-SAT</td>
+                            <td>, - * ? / L #</td>
+                            <td>每周的第几天</td>
+                        </tr>
+                    </tbody>
+                </table>
+                
+                <h6>常用示例：</h6>
+                <ul>
+                    <li><code>0 * * * *</code> - 每小时执行</li>
+                    <li><code>0 */6 * * *</code> - 每6小时执行</li>
+                    <li><code>0 2 * * *</code> - 每天凌晨2点执行</li>
+                    <li><code>0 0 * * 0</code> - 每周日午夜执行</li>
+                    <li><code>0 0 1 * *</code> - 每月1号午夜执行</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+
+{% block title %}批量导入主机 - SSH公钥管理平台{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h4 class="mb-0">
+                    <i class="fas fa-file-import"></i> 批量导入主机
+                </h4>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="" enctype="multipart/form-data">
+                    <div class="mb-3">
+                        <label for="file" class="form-label">选择CSV文件</label>
+                        <input type="file" class="form-control" id="file" name="file" accept=".csv" required>
+                        <div class="form-text">请选择包含主机信息的CSV文件</div>
+                    </div>
+                    
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="{{ url_for('hosts') }}" class="btn btn-secondary me-md-2">
+                            <i class="fas fa-arrow-left"></i> 返回
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-upload"></i> 导入主机
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <div class="card mt-4">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-info-circle"></i> CSV文件格式说明
+                </h5>
+            </div>
+            <div class="card-body">
+                <p>CSV文件应包含以下列（按顺序）：</p>
+                
+                <table class="table table-bordered">
+                    <thead>
+                        <tr>
+                            <th>列名</th>
+                            <th>说明</th>
+                            <th>是否必需</th>
+                            <th>示例</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>名称</td>
+                            <td>主机名称</td>
+                            <td>是</td>
+                            <td>生产服务器</td>
+                        </tr>
+                        <tr>
+                            <td>主机地址</td>
+                            <td>IP地址或域名</td>
+                            <td>是</td>
+                            <td>192.168.1.100</td>
+                        </tr>
+                        <tr>
+                            <td>用户名</td>
+                            <td>SSH用户名</td>
+                            <td>是</td>
+                            <td>root</td>
+                        </tr>
+                        <tr>
+                            <td>端口</td>
+                            <td>SSH端口（可选）</td>
+                            <td>否</td>
+                            <td>22</td>
+                        </tr>
+                        <tr>
+                            <td>主机组</td>
+                            <td>主机分组（可选）</td>
+                            <td>否</td>
+                            <td>生产环境</td>
+                        </tr>
+                        <tr>
+                            <td>描述</td>
+                            <td>主机描述（可选）</td>
+                            <td>否</td>
+                            <td>主要业务服务器</td>
+                        </tr>
+                    </tbody>
+                </table>
+                
+                <h6>示例CSV内容：</h6>
+                <pre><code>生产服务器,192.168.1.100,root,22,生产环境,主要业务服务器
+测试服务器,192.168.1.101,ubuntu,22,测试环境,测试环境服务器
+数据库服务器,db.example.com,postgres,5432,数据库,数据库服务器</code></pre>
+                
+                <div class="alert alert-info">
+                    <i class="fas fa-exclamation-circle"></i>
+                    <strong>注意：</strong> 文件编码应为UTF-8，第一行不需要包含列标题。
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

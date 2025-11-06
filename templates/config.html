@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+
+{% block title %}系统配置 - SSH公钥管理平台{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h4 class="mb-0">
+                    <i class="fas fa-cog"></i> SSH私钥配置
+                </h4>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('update_ssh_private_key') }}">
+                    <div class="mb-3">
+                        <label for="ssh_private_key" class="form-label">SSH私钥</label>
+                        <textarea class="form-control" id="ssh_private_key" name="ssh_private_key" rows="12" 
+                                  placeholder="粘贴您的SSH私钥内容（RSA格式）">{{ ssh_private_key }}</textarea>
+                        <div class="form-text">
+                            用于连接主机的SSH私钥，必须是RSA格式的私钥
+                        </div>
+                    </div>
+                    
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> 保存配置
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-info-circle"></i> 配置说明
+                </h5>
+            </div>
+            <div class="card-body">
+                <h6>SSH私钥要求：</h6>
+                <ul class="small">
+                    <li>必须是RSA格式的私钥</li>
+                    <li>私钥不能有密码保护</li>
+                    <li>对应的公钥需要预先添加到目标主机</li>
+                    <li>确保私钥文件权限安全</li>
+                </ul>
+                
+                <h6>如何生成SSH密钥对：</h6>
+                <pre class="bg-light p-2 small"><code>ssh-keygen -t rsa -b 4096 -C "ssh-manager@example.com" -f ssh_manager_key</code></pre>
+                
+                <h6>如何将公钥添加到主机：</h6>
+                <pre class="bg-light p-2 small"><code># 在目标主机上执行
+mkdir -p ~/.ssh
+chmod 700 ~/.ssh
+echo "公钥内容" >> ~/.ssh/authorized_keys
+chmod 600 ~/.ssh/authorized_keys</code></pre>
+                
+                <div class="alert alert-warning mt-3">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <strong>安全提醒：</strong> 妥善保管SSH私钥，避免泄露。
+                </div>
+            </div>
+        </div>
+        
+        <div class="card mt-3">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-shield-alt"></i> 系统状态
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="mb-2">
+                    <strong>数据库状态：</strong>
+                    <span class="badge bg-success">正常</span>
+                </div>
+                <div class="mb-2">
+                    <strong>定时任务：</strong>
+                    <span class="badge bg-success">运行中</span>
+                </div>
+                <div class="mb-2">
+                    <strong>SSH连接：</strong>
+                    <span class="badge bg-{{ 'success' if ssh_private_key else 'warning' }}">
+                        {{ '已配置' if ssh_private_key else '未配置' }}
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

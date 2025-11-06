@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+
+{% block title %}用户管理 - SSH公钥管理平台{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>
+        <i class="fas fa-users"></i> 用户管理
+    </h2>
+    <a href="{{ url_for('add_user') }}" class="btn btn-primary">
+        <i class="fas fa-plus"></i> 添加用户
+    </a>
+</div>
+
+{% if users %}
+    <div class="table-responsive">
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>用户名</th>
+                    <th>邮箱</th>
+                    <th>角色</th>
+                    <th>状态</th>
+                    <th>注册时间</th>
+                    <th>公钥数量</th>
+                    <th>操作</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for user in users %}
+                    <tr>
+                        <td>
+                            <strong>{{ user.username }}</strong>
+                            {% if user.id == current_user.id %}
+                                <span class="badge bg-info">当前用户</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ user.email }}</td>
+                        <td>
+                            <span class="badge bg-{{ 'warning' if user.is_admin else 'secondary' }}">
+                                {{ '管理员' if user.is_admin else '普通成员' }}
+                            </span>
+                        </td>
+                        <td>
+                            <span class="badge bg-{{ 'success' if user.is_active else 'danger' }}">
+                                {{ '活跃' if user.is_active else '禁用' }}
+                            </span>
+                        </td>
+                        <td>{{ user.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                        <td>
+                            <span class="badge bg-primary">{{ user.ssh_keys|length }}</span>
+                        </td>
+                        <td>
+                            <div class="btn-group btn-group-sm">
+                                {% if user.id != current_user.id %}
+                                    <form method="POST" action="{{ url_for('toggle_user_admin', user_id=user.id) }}" class="d-inline">
+                                        <button type="submit" class="btn btn-{{ 'warning' if user.is_admin else 'success' }}" 
+                                                title="{{ '取消管理员' if user.is_admin else '设为管理员' }}">
+                                            <i class="fas fa-{{ 'user-cog' if user.is_admin else 'user' }}"></i>
+                                            {{ '取消管理' if user.is_admin else '设为管理' }}
+                                        </button>
+                                    </form>
+                                    
+                                    <form method="POST" action="{{ url_for('toggle_user_active', user_id=user.id) }}" class="d-inline">
+                                        <button type="submit" class="btn btn-{{ 'danger' if user.is_active else 'success' }}" 
+                                                title="{{ '禁用用户' if user.is_active else '启用用户' }}">
+                                            <i class="fas fa-{{ 'ban' if user.is_active else 'check' }}"></i>
+                                            {{ '禁用' if user.is_active else '启用' }}
+                                        </button>
+                                    </form>
+                                    
+                                    <form method="POST" action="{{ url_for('delete_user', user_id=user.id) }}" class="d-inline" 
+                                          onsubmit="return confirm('确定要删除用户 {{ user.username }} 吗？此操作不可恢复！');">
+                                        <button type="submit" class="btn btn-danger" title="删除用户">
+                                            <i class="fas fa-trash"></i>
+                                            删除
+                                        </button>
+                                    </form>
+                                {% else %}
+                                    <span class="text-muted">当前用户</span>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% else %}
+    <div class="text-center py-5">
+        <i class="fas fa-users fa-5x text-muted mb-3"></i>
+        <h4 class="text-muted">暂无用户</h4>
+        <p class="text-muted">点击右上角的"添加用户"按钮来添加第一个用户</p>
+        <a href="{{ url_for('add_user') }}" class="btn btn-primary">
+            <i class="fas fa-plus"></i> 添加用户
+        </a>
+    </div>
+{% endif %}
+
+<div class="card mt-4">
+    <div class="card-header">
+        <h5 class="mb-0">
+            <i class="fas fa-info-circle"></i> 权限说明
+        </h5>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-6">
+                <h6>管理员权限：</h6>
+                <ul>
+                    <li>查看所有用户的公钥</li>
+                    <li>管理主机和定时任务</li>
+                    <li>管理用户和权限</li>
+                    <li>配置系统参数</li>
+                </ul>
+            </div>
+            <div class="col-md-6">
+                <h6>普通成员权限：</h6>
+                <ul>
+                    <li>只能查看和管理自己的公钥</li>
+                    <li>可以查看活跃的主机列表</li>
+                    <li>无法进行系统管理操作</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

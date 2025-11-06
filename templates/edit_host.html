@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+
+{% block title %}编辑主机 - SSH公钥管理平台{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h4 class="mb-0">
+                    <i class="fas fa-edit"></i> 编辑主机
+                </h4>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="">
+                    <div class="mb-3">
+                        <label for="name" class="form-label">主机名称</label>
+                        <input type="text" class="form-control" id="name" name="name" required 
+                               value="{{ host.name }}" placeholder="例如：生产服务器">
+                        <div class="form-text">为主机起一个容易识别的名称</div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="hostname" class="form-label">主机地址</label>
+                        <input type="text" class="form-control" id="hostname" name="hostname" required 
+                               value="{{ host.hostname }}" placeholder="例如：192.168.1.100 或 server.example.com">
+                        <div class="form-text">主机的IP地址或域名</div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="port" class="form-label">SSH端口</label>
+                                <input type="number" class="form-control" id="port" name="port" value="{{ host.port }}" min="1" max="65535">
+                                <div class="form-text">默认SSH端口为22</div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="username" class="form-label">用户名</label>
+                                <input type="text" class="form-control" id="username" name="username" required 
+                                       value="{{ host.username }}" placeholder="例如：root">
+                                <div class="form-text">用于SSH连接的用户名</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="group" class="form-label">主机组</label>
+                        <input type="text" class="form-control" id="group" name="group" 
+                               value="{{ host.group or '' }}" placeholder="例如：生产环境、测试环境、开发环境">
+                        <div class="form-text">为主机分组，便于管理和筛选</div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="description" class="form-label">描述（可选）</label>
+                        <textarea class="form-control" id="description" name="description" rows="3" 
+                                  placeholder="主机的用途或说明">{{ host.description or '' }}</textarea>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">状态</label>
+                        <div>
+                            <span class="badge bg-{{ 'success' if host.is_active else 'secondary' }}">
+                                {{ '活跃' if host.is_active else '禁用' }}
+                            </span>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">创建时间</label>
+                        <div>{{ host.created_at.strftime('%Y-%m-%d %H:%M') }}</div>
+                    </div>
+                    
+                    {% if host.last_sync %}
+                    <div class="mb-3">
+                        <label class="form-label">最后同步</label>
+                        <div>
+                            {{ host.last_sync.strftime('%Y-%m-%d %H:%M') }}
+                            <span class="badge bg-{{ 'success' if host.sync_status == 'success' else 'danger' if host.sync_status == 'failed' else 'secondary' }}">
+                                {{ '成功' if host.sync_status == 'success' else '失败' if host.sync_status == 'failed' else '待同步' }}
+                            </span>
+                        </div>
+                    </div>
+                    {% endif %}
+                    
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="{{ url_for('hosts') }}" class="btn btn-secondary me-md-2">
+                            <i class="fas fa-arrow-left"></i> 返回
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> 保存修改
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <div class="card mt-4">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-info-circle"></i> 编辑说明
+                </h5>
+            </div>
+            <div class="card-body">
+                <h6>注意事项：</h6>
+                <ul>
+                    <li>修改主机信息后，需要重新同步公钥才能生效</li>
+                    <li>如果修改了主机地址或端口，请确保新的地址可以访问</li>
+                    <li>修改用户名后，需要确保新的用户名具有SSH访问权限</li>
+                </ul>
+                
+                <h6>SSH连接要求：</h6>
+                <ul>
+                    <li>主机必须开启SSH服务</li>
+                    <li>需要配置正确的SSH私钥（在系统配置中设置）</li>
+                    <li>确保防火墙允许SSH连接</li>
+                    <li>用户名需要具有写入authorized_keys文件的权限</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,162 @@
+{% extends "base.html" %}
+
+{% block title %}主机管理 - SSH公钥管理平台{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>
+        <i class="fas fa-server"></i> 主机管理
+    </h2>
+    {% if current_user.is_admin %}
+        <div class="btn-group">
+            <a href="{{ url_for('add_host') }}" class="btn btn-primary">
+                <i class="fas fa-plus"></i> 添加主机
+            </a>
+            <a href="{{ url_for('import_hosts') }}" class="btn btn-success">
+                <i class="fas fa-file-import"></i> 批量导入
+            </a>
+        </div>
+    {% endif %}
+</div>
+
+<!-- 筛选表单 -->
+<div class="card mb-4">
+    <div class="card-header">
+        <h5 class="mb-0"><i class="fas fa-filter"></i> 筛选条件</h5>
+    </div>
+    <div class="card-body">
+        <form method="GET" action="{{ url_for('hosts') }}" class="row g-3">
+            <div class="col-md-3">
+                <label for="group" class="form-label">主机组</label>
+                <select class="form-select" id="group" name="group">
+                    <option value="">所有主机组</option>
+                    {% for group in groups %}
+                        <option value="{{ group }}" {% if current_group == group %}selected{% endif %}>{{ group }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label for="name" class="form-label">主机名称</label>
+                <input type="text" class="form-control" id="name" name="name" value="{{ current_name }}" placeholder="输入主机名称">
+            </div>
+            <div class="col-md-3">
+                <label for="hostname" class="form-label">主机地址</label>
+                <input type="text" class="form-control" id="hostname" name="hostname" value="{{ current_hostname }}" placeholder="输入主机地址">
+            </div>
+            <div class="col-md-3">
+                <label for="status" class="form-label">状态</label>
+                <select class="form-select" id="status" name="status">
+                    <option value="">所有状态</option>
+                    <option value="active" {% if current_status == 'active' %}selected{% endif %}>活跃</option>
+                    <option value="inactive" {% if current_status == 'inactive' %}selected{% endif %}>禁用</option>
+                </select>
+            </div>
+            <div class="col-12">
+                <div class="btn-group">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-search"></i> 筛选
+                    </button>
+                    <a href="{{ url_for('hosts') }}" class="btn btn-secondary">
+                        <i class="fas fa-times"></i> 重置
+                    </a>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% if hosts %}
+    <div class="row">
+        {% for host in hosts %}
+            <div class="col-md-6 mb-3">
+                <div class="card host-card">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <div>
+                                <h5 class="card-title">{{ host.name }}</h5>
+                                {% if host.group and host.group != 'default' %}
+                                    <span class="badge bg-info">{{ host.group }}</span>
+                                {% endif %}
+                            </div>
+                            <span class="badge bg-{{ 'success' if host.is_active else 'secondary' }}">
+                                {{ '活跃' if host.is_active else '禁用' }}
+                            </span>
+                        </div>
+                        
+                        <p class="card-text">
+                            <strong>主机地址:</strong> {{ host.hostname }}:{{ host.port }}<br>
+                            <strong>用户名:</strong> {{ host.username }}
+                        </p>
+                        
+                        {% if host.description %}
+                            <p class="card-text">
+                                <strong>描述:</strong> {{ host.description }}
+                            </p>
+                        {% endif %}
+                        
+                        <div class="d-flex justify-content-between align-items-center">
+                            <small class="text-muted">
+                                创建时间: {{ host.created_at.strftime('%Y-%m-%d %H:%M') }}<br>
+                                {% if host.last_sync %}
+                                    最后同步: {{ host.last_sync.strftime('%Y-%m-%d %H:%M') }}
+                                    <span class="badge bg-{{ 'success' if host.sync_status == 'success' else 'danger' if host.sync_status == 'failed' else 'secondary' }}">
+                                        {{ '成功' if host.sync_status == 'success' else '失败' if host.sync_status == 'failed' else '待同步' }}
+                                    </span>
+                                {% else %}
+                                    最后同步: 从未同步
+                                {% endif %}
+                            </small>
+                            
+                            {% if current_user.is_admin %}
+                                <div class="btn-group">
+                                <a href="{{ url_for('edit_host', host_id=host.id) }}" class="btn btn-sm btn-info">
+                                    <i class="fas fa-edit"></i> 编辑
+                                </a>
+                                
+                                <form method="POST" action="{{ url_for('sync_host', host_id=host.id) }}" class="d-inline">
+                                    <button type="submit" class="btn btn-sm btn-info">
+                                        <i class="fas fa-sync"></i> 同步
+                                    </button>
+                                </form>
+                                
+                                <form method="POST" action="{{ url_for('toggle_host', host_id=host.id) }}" class="d-inline">
+                                    <button type="submit" class="btn btn-sm btn-{{ 'warning' if host.is_active else 'success' }}">
+                                        <i class="fas fa-{{ 'ban' if host.is_active else 'check' }}"></i>
+                                        {{ '禁用' if host.is_active else '启用' }}
+                                    </button>
+                                </form>
+                                
+                                <form method="POST" action="{{ url_for('delete_host', host_id=host.id) }}" class="d-inline" 
+                                      onsubmit="return confirm('确定要删除这个主机吗？此操作不可恢复！');">
+                                    <button type="submit" class="btn btn-sm btn-danger">
+                                        <i class="fas fa-trash"></i> 删除
+                                    </button>
+                                </form>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="text-center py-5">
+        <i class="fas fa-server fa-5x text-muted mb-3"></i>
+        <h4 class="text-muted">暂无主机</h4>
+        {% if current_user.is_admin %}
+            <p class="text-muted">点击右上角的"添加主机"按钮来添加您的第一台主机</p>
+            <div class="btn-group">
+                <a href="{{ url_for('add_host') }}" class="btn btn-primary">
+                    <i class="fas fa-plus"></i> 添加主机
+                </a>
+                <a href="{{ url_for('import_hosts') }}" class="btn btn-success">
+                    <i class="fas fa-file-import"></i> 批量导入
+                </a>
+            </div>
+        {% else %}
+            <p class="text-muted">请联系管理员添加主机</p>
+        {% endif %}
+    </div>
+{% endif %}
+{% endblock %}

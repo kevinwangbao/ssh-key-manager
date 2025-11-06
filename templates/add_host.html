@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+
+{% block title %}添加主机 - SSH公钥管理平台{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h4 class="mb-0">
+                    <i class="fas fa-plus"></i> 添加主机
+                </h4>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="">
+                    <div class="mb-3">
+                        <label for="name" class="form-label">主机名称</label>
+                        <input type="text" class="form-control" id="name" name="name" required 
+                               placeholder="例如：生产服务器">
+                        <div class="form-text">为主机起一个容易识别的名称</div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="hostname" class="form-label">主机地址</label>
+                        <input type="text" class="form-control" id="hostname" name="hostname" required 
+                               placeholder="例如：192.168.1.100 或 server.example.com">
+                        <div class="form-text">主机的IP地址或域名</div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="port" class="form-label">SSH端口</label>
+                                <input type="number" class="form-control" id="port" name="port" value="22" min="1" max="65535">
+                                <div class="form-text">默认SSH端口为22</div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="username" class="form-label">用户名</label>
+                                <input type="text" class="form-control" id="username" name="username" required 
+                                       placeholder="例如：root">
+                                <div class="form-text">用于SSH连接的用户名</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="group" class="form-label">主机组</label>
+                        <input type="text" class="form-control" id="group" name="group" 
+                               placeholder="例如：生产环境、测试环境、开发环境">
+                        <div class="form-text">为主机分组，便于管理和筛选</div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="description" class="form-label">描述（可选）</label>
+                        <textarea class="form-control" id="description" name="description" rows="3" 
+                                  placeholder="主机的用途或说明"></textarea>
+                    </div>
+                    
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="{{ url_for('hosts') }}" class="btn btn-secondary me-md-2">
+                            <i class="fas fa-arrow-left"></i> 返回
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> 添加主机
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <div class="card mt-4">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-info-circle"></i> 配置说明
+                </h5>
+            </div>
+            <div class="card-body">
+                <h6>SSH连接要求：</h6>
+                <ul>
+                    <li>主机必须开启SSH服务</li>
+                    <li>需要配置正确的SSH私钥（在系统配置中设置）</li>
+                    <li>确保防火墙允许SSH连接</li>
+                    <li>用户名需要具有写入authorized_keys文件的权限</li>
+                </ul>
+                
+                <h6>批量导入：</h6>
+                <p>如果需要批量添加主机，可以使用"批量导入"功能，支持CSV格式文件。</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
