@@ -50,7 +50,7 @@
 
 1. **克隆或下载项目**
 ```bash
-cd d:\Void_data\SSH-Manger
+cd ssh-key-manager
 ```
 
 2. **安装依赖**
@@ -253,5 +253,6 @@ SSH-Manger/
 本项目采用MIT许可证。
 
 ## 技术支持
+
 
 如有问题或建议，请提交Issue或联系开发团队。
